@@ -81,9 +81,14 @@
     NSUserDefaults *prefs = [NSUserDefaults standardUserDefaults];
 
     // Before the guid of the user was stored, only an access token recorded it
-    NSString *storedGuid = [prefs stringForKey:USER_GUID] ?: [prefs stringForKey:@"uv-accesstoken-guid"];
+    NSString *tokenGuid = [prefs stringForKey:@"uv-accesstoken-guid"];
+    NSString *storedGuid = [prefs stringForKey:USER_GUID] ?: tokenGuid;
 
-    if (guid != storedGuid && ![guid isEqualToString:storedGuid]) {
+    // An access token stored for another guid also means another user, as a version that does not
+    // store the guid of the user stores an access token without it
+    BOOL isSameUser = (guid == storedGuid || [guid isEqualToString:storedGuid]) && (tokenGuid == nil || [tokenGuid isEqualToString:guid]);
+
+    if (!isSameUser) {
         // Forget the access token, the email and name of the last message, and a saved draft
         [[UVAccessToken new] remove];
         _accessToken = nil;
