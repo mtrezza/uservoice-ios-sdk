@@ -52,7 +52,12 @@
 }
 
 - (void)loadUser {
-    if ([UVSession currentSession].config.ssoToken != nil || ([UVSession currentSession].config.guid != nil && ![UVAccessToken existsForGuid:[UVSession currentSession].config.guid])) {
+    UVConfig *config = [UVSession currentSession].config;
+
+    // A guid without an email names the user of the app, who cannot be found or created without one
+    BOOL identifiesUser = config.guid != nil && config.email.length > 0;
+
+    if (config.ssoToken != nil || (identifiesUser && ![UVAccessToken existsForGuid:config.guid])) {
         [UVRequestToken getRequestTokenWithDelegate:self];
     } else if ([UVAccessToken exists]) {
         [UVSession currentSession].accessToken = [[UVAccessToken alloc] initWithExisting];
