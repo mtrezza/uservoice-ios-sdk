@@ -15,7 +15,10 @@
 #import "UVSubdomain.h"
 #import "UVUtils.h"
 #import "UVUser.h"
+#import "UVAccessToken.h"
 #import <stdlib.h>
+
+#define USER_GUID @"uv-user-guid"
 
 @implementation UVSession
 
@@ -72,6 +75,29 @@
     _user = nil;
     _clientConfig = nil;
     _yOAuthConsumer = nil;
+}
+
+- (void)forgetStoredUserUnlessGuid:(NSString *)guid {
+    NSUserDefaults *prefs = [NSUserDefaults standardUserDefaults];
+
+    // Before the guid of the user was stored, only an access token recorded it
+    NSString *storedGuid = [prefs stringForKey:USER_GUID] ?: [prefs stringForKey:@"uv-accesstoken-guid"];
+
+    if (guid != storedGuid && ![guid isEqualToString:storedGuid]) {
+        // Forget the access token, the email and name of the last message, and a saved draft
+        [[UVAccessToken new] remove];
+        _accessToken = nil;
+        [prefs removeObjectForKey:@"uv-user-email"];
+        [prefs removeObjectForKey:@"uv-user-name"];
+        [prefs removeObjectForKey:@"uv-message-text"];
+    }
+
+    if (guid) {
+        [prefs setObject:guid forKey:USER_GUID];
+    } else {
+        [prefs removeObjectForKey:USER_GUID];
+    }
+    [prefs synchronize];
 }
 
 - (YOAuthConsumer *)yOAuthConsumer {

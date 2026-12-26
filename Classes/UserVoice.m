@@ -23,6 +23,7 @@ static NSBundle *userVoiceBundle;
 
 + (void)initialize:(UVConfig *)config {
     [[UVSession currentSession] clear];
+    [[UVSession currentSession] forgetStoredUserUnlessGuid:config.guid];
     [UVBabayaga instance].userTraits = [config traits];
     [UVSession currentSession].config = config;
     [UVBabayaga track:VIEW_APP];

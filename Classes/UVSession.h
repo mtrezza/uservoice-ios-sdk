@@ -47,4 +47,8 @@
 - (void)setExternalId:(NSString *)identifier forScope:(NSString *)scope;
 - (void)clear;
 
+// Forgets what is stored for the user of the app, unless that user has the given guid, and stores
+// the guid as that user; nil stands for no user.
+- (void)forgetStoredUserUnlessGuid:(NSString *)guid;
+
 @end
